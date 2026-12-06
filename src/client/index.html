@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisGrid Incident Alert System</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 30px;
+      color: #222;
+    }
+
+    main {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #17365d;
+    }
+
+    .incident-alert {
+      background: #fff0f0;
+      border-left: 5px solid #d93025;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #17365d;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #28558a;
+    }
+
+    [role="status"] {
+      background: #e8f5e9;
+      padding: 12px;
+      border-radius: 5px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>AegisGrid Incident Alert System</h1>
+    <p>Monitor and manage incident alerts.</p>
+
+    <div class="controls">
+      <button id="triggerButton" type="button">
+        Trigger Sample Alert
+      </button>
+
+      <button id="resolveButton" type="button">
+        Resolve Sample Alert
+      </button>
+    </div>
+
+    <section>
+      <h2>Incident Notifications</h2>
+      <div id="incidentContainer" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { AlertStateModel } from "./AlertStateModel.js";
+    import { IncidentWidget } from "./IncidentWidget.js";
+
+    const model = new AlertStateModel();
+    const container = document.getElementById("incidentContainer");
+    const widget = new IncidentWidget(container, model);
+
+    const triggerButton = document.getElementById("triggerButton");
+    const resolveButton = document.getElementById("resolveButton");
+
+    const sampleIncidentId = "INC-001";
+
+    triggerButton.addEventListener("click", () => {
+      model.triggerAlert(
+        sampleIncidentId,
+        "CRITICAL",
+        "Temperature sensor has exceeded the safe limit."
+      );
+    });
+
+    resolveButton.addEventListener("click", () => {
+      model.resolveAlert(sampleIncidentId);
+    });
+
+    // Clean up when the page is closed or refreshed.
+    window.addEventListener("pagehide", () => {
+      widget.destroy();
+      model.alerts.clear();
+    }, { once: true });
+  </script>
+</body>
+</html>
