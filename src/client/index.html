@@ -1,120 +1,70 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AegisGrid Incident Alert System</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      margin: 0;
-      padding: 30px;
-      color: #222;
-    }
-
-    main {
-      max-width: 750px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    h1 {
-      color: #17365d;
-    }
-
-    .incident-alert {
-      background: #fff0f0;
-      border-left: 5px solid #d93025;
-      padding: 15px;
-      margin: 12px 0;
-      border-radius: 5px;
-    }
-
-    button {
-      padding: 9px 15px;
-      border: none;
-      border-radius: 5px;
-      background: #17365d;
-      color: white;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #28558a;
-    }
-
-    [role="status"] {
-      background: #e8f5e9;
-      padding: 12px;
-      border-radius: 5px;
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a">
+  <title>AegisGrid | Incident operations</title>
+  <link rel="stylesheet" href="./dashboard.css">
+  <script type="module">
+    import { mountDashboard } from "./dashboard.js";
+    mountDashboard(document);
+  </script>
 </head>
-
 <body>
-  <main>
-    <h1>AegisGrid Incident Alert System</h1>
-    <p>Monitor and manage incident alerts.</p>
-
-    <div class="controls">
-      <button id="triggerButton" type="button">
-        Trigger Sample Alert
-      </button>
-
-      <button id="resolveButton" type="button">
-        Resolve Sample Alert
-      </button>
+  <a class="skip" href="#overview">Skip to dashboard</a>
+  <header class="top">
+    <div class="shell bar">
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">A</span>AegisGrid</a>
+      <nav aria-label="Dashboard"><a href="#simulator">Simulator</a><a href="#incidents">Incidents</a><a href="#feed">Feed</a></nav>
+    </div>
+  </header>
+  <main id="overview" class="shell" tabindex="-1">
+    <div class="intro">
+      <div><p class="eyebrow">IT 307 / 307L &nbsp; / &nbsp; MODULE IV</p>
+        <h1>Incident operations</h1>
+        <p class="lede">Send simulated sensor readings to the local broker and review the incidents they trigger.</p>
+      </div>
+      <div class="threshold"><span class="eyebrow">Critical threshold</span><strong>≥ 80</strong><span class="scale" aria-hidden="true"></span></div>
     </div>
 
-    <section>
-      <h2>Incident Notifications</h2>
-      <div id="incidentContainer" aria-live="polite"></div>
+    <section class="metrics" aria-label="Session totals">
+      <div><span>Packets received</span><strong id="total">0</strong></div>
+      <div><span>Critical packets</span><strong id="critical-count">0</strong></div>
+      <div><span>Active incidents</span><strong id="active-count">0</strong></div>
+      <div><span>Resolved incidents</span><strong id="resolved-count">0</strong></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" id="simulator" aria-labelledby="sim-title">
+        <header class="panel-head"><span class="icon" aria-hidden="true">⇅</span><h2 id="sim-title">Telemetry simulator</h2></header>
+        <form id="packet-form" class="panel-body" novalidate>
+          <label for="sensor">Sensor ID</label>
+          <input id="sensor" name="sensorId" required maxlength="80" value="TH-01">
+          <div class="fields"><div><label for="reading">Reading</label>
+            <input id="reading" name="reading" type="number" step="any" required value="42"></div>
+            <div><label for="unit">Unit</label><input id="unit" name="unit" required maxlength="16" value="°C"></div></div>
+          <button type="submit" class="primary">Send packet <span aria-hidden="true">→</span></button>
+          <div class="presets"><span>Quick send</span><button type="button" id="normal">Normal · 42</button><button type="button" id="critical">Critical · 92</button></div>
+          <p id="form-error" role="alert"></p><p id="feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="panel" id="incidents" aria-labelledby="inc-title">
+        <header class="panel-head"><span class="icon" aria-hidden="true">!</span><h2 id="inc-title">Active incidents</h2></header>
+        <div id="queue" class="panel-body"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="feed" aria-labelledby="feed-title">
+      <header class="panel-head"><span class="icon" aria-hidden="true">≡</span><h2 id="feed-title">Telemetry feed</h2><span class="meta">Latest 20 packets</span></header>
+      <p class="feed-empty" id="feed-empty">No packets received. Send a reading to start the feed.</p>
+      <table id="packet-table" hidden>
+        <caption class="sr-only">Accepted packets in reverse chronological order</caption>
+        <thead><tr><th scope="col">Local time</th><th scope="col">Sensor ID</th><th scope="col">Reading</th><th scope="col">Classification</th></tr></thead>
+        <tbody id="feed-rows"></tbody>
+      </table>
     </section>
   </main>
-
-  <script type="module">
-    import { AlertStateModel } from "./AlertStateModel.js";
-    import { IncidentWidget } from "./IncidentWidget.js";
-
-    const model = new AlertStateModel();
-    const container = document.getElementById("incidentContainer");
-    const widget = new IncidentWidget(container, model);
-
-    const triggerButton = document.getElementById("triggerButton");
-    const resolveButton = document.getElementById("resolveButton");
-
-    const sampleIncidentId = "INC-001";
-
-    triggerButton.addEventListener("click", () => {
-      model.triggerAlert(
-        sampleIncidentId,
-        "CRITICAL",
-        "Temperature sensor has exceeded the safe limit."
-      );
-    });
-
-    resolveButton.addEventListener("click", () => {
-      model.resolveAlert(sampleIncidentId);
-    });
-
-    // Clean up when the page is closed or refreshed.
-    window.addEventListener("pagehide", () => {
-      widget.destroy();
-      model.alerts.clear();
-    }, { once: true });
-  </script>
+  <footer class="shell">AegisGrid &nbsp; / &nbsp; Decoupled Incident Telemetry &amp; Alert System</footer>
 </body>
 </html>
