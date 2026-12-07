@@ -1,10 +1,13 @@
 {
   "name": "aegisgrid-edp-lab",
   "version": "1.0.0",
-  "description": "Decoupled Incident Telemetry and Alert System",
+  "description": "Decoupled incident telemetry and alert system for IT 307 / 307L",
   "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "test": "node --test",
-    "start": "node src/server/run.js"
+    "start": "node src/server/run.js",
+    "demo": "node src/server/run.js --demo",
+    "test": "node --test"
   }
 }
