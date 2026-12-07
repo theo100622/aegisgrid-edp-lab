@@ -25,6 +25,8 @@ export function createDocument() {
     }
     /** Store an accessibility or presentation attribute. */
     setAttribute(name, value) { this.attributes.set(name, value); }
+    /** Clear a previously assigned attribute. */
+    removeAttribute(name) { this.attributes.delete(name); }
     /** Track focus changes made during keyboard interaction. */
     focus() { document.activeElement = this; }
     /** Determine whether an element belongs to this subtree. */
