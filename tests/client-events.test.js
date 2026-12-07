@@ -7,6 +7,7 @@ import {
   ALERT_EVENTS
 } from "../src/client/AlertStateModel.js";
 
+import { createDocument } from './dom-fixture.js';
 import { IncidentWidget } from "../src/client/IncidentWidget.js";
 
 test("triggerAlert dispatches an event with incident details", () => {
@@ -64,19 +65,16 @@ test("resolving an unknown incident does not dispatch an event", () => {
   assert.equal(eventCount, 0);
 });
 
-test("destroy removes widget listeners and prevents later handling", () => {
+test("destroy removes widget listeners and prevents later handling", (t) => {
   const model = new AlertStateModel();
-
-  // A small fake container for testing without a browser.
-  const container = {
-    children: [],
-    appendChild(element) {
-      this.children.push(element);
-    },
-    replaceChildren() {
-      this.children = [];
-    }
-  };
+  const doc = createDocument();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  globalThis.document = doc;
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else delete globalThis.document;
+  });
+  const container = doc.createElement('div');
 
   const widget = new IncidentWidget(container, model);
 
