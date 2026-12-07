@@ -1,27 +1,28 @@
-
 name: AegisGrid CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
     name: Run Node.js Tests
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - name: Check out source
+        uses: actions/checkout@v6
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
-
-      - name: Run automated tests
-        run: node --test
+          node-version: 22.x
+          package-manager-cache: false
+      - name: Check JavaScript syntax
+        run: git ls-files -z -- '*.js' | xargs -0 -n 1 node --check
+      - name: Run native tests
+        run: npm test
