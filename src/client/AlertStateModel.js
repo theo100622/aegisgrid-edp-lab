@@ -1,64 +1,40 @@
+/** Shared client topics. Import these wherever alerts are produced or consumed. */
+export const ALERT_EVENTS = Object.freeze({
+  ALERT_TRIGGERED: "alert:triggered",
+  ALERT_RESOLVED: "alert:resolved"
+});
 
-/**
- * Event names for incident alerts.
- */
-export const ALERT_EVENTS = {
-  TRIGGERED: "alert-triggered",
-  RESOLVED: "alert-resolved"
-};
-
-/**
- * Manages incident alerts and dispatches events.
- */
+/** Holds active incidents and publishes their state transitions synchronously. */
 export class AlertStateModel extends EventTarget {
+  /** Start with an empty incident register. */
   constructor() {
     super();
     this.alerts = new Map();
   }
 
   /**
-   * Creates and dispatches an incident alert.
-   * @param {string} incidentId
-   * @param {string} severity
-   * @param {string} message
+   * Store the latest incident before notifying observers.
+   * @param {string} incidentId Stable identifier for this incident.
+   * @param {string} severity Human-readable classification.
+   * @param {string} message Description supplied by the caller.
    */
   triggerAlert(incidentId, severity, message) {
-    const alert = {
-      incidentId,
-      severity,
-      message,
-      timestamp: new Date().toISOString()
-    };
-
+    const alert = Object.freeze({
+      incidentId, severity, message, timestamp: new Date().toISOString()
+    });
     this.alerts.set(incidentId, alert);
-
-    this.dispatchEvent(
-      new CustomEvent(ALERT_EVENTS.TRIGGERED, {
-        detail: alert,
-        bubbles: true
-      })
-    );
+    this.dispatchEvent(new CustomEvent(ALERT_EVENTS.ALERT_TRIGGERED, {
+      detail: alert, bubbles: true
+    }));
   }
 
-  /**
-   * Resolves an existing incident.
-   * @param {string} incidentId
+  /** Remove an active incident and publish its ID. Repeated resolution is harmless.
+   * @param {string} incidentId Identifier previously passed to triggerAlert.
    */
   resolveAlert(incidentId) {
-    if (!this.alerts.has(incidentId)) {
-      return;
-    }
-
-    this.alerts.delete(incidentId);
-
-    this.dispatchEvent(
-      new CustomEvent(ALERT_EVENTS.RESOLVED, {
-        detail: {
-          incidentId,
-          timestamp: new Date().toISOString()
-        },
-        bubbles: true
-      })
-    );
+    if (!this.alerts.delete(incidentId)) return;
+    this.dispatchEvent(new CustomEvent(ALERT_EVENTS.ALERT_RESOLVED, {
+      detail: { incidentId, timestamp: new Date().toISOString() }, bubbles: true
+    }));
   }
 }

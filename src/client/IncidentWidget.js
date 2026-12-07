@@ -18,12 +18,12 @@ export class IncidentWidget {
     this.handleResolved = this.handleResolved.bind(this);
 
     this.model.addEventListener(
-      ALERT_EVENTS.TRIGGERED,
+      ALERT_EVENTS.ALERT_TRIGGERED,
       this.handleTriggered
     );
 
     this.model.addEventListener(
-      ALERT_EVENTS.RESOLVED,
+      ALERT_EVENTS.ALERT_RESOLVED,
       this.handleResolved
     );
   }
@@ -91,12 +91,12 @@ export class IncidentWidget {
    */
   destroy() {
     this.model.removeEventListener(
-      ALERT_EVENTS.TRIGGERED,
+      ALERT_EVENTS.ALERT_TRIGGERED,
       this.handleTriggered
     );
 
     this.model.removeEventListener(
-      ALERT_EVENTS.RESOLVED,
+      ALERT_EVENTS.ALERT_RESOLVED,
       this.handleResolved
     );
 

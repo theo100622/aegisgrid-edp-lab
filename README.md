@@ -1,4 +1,6 @@
+## Client Custom Events
 
+The AlertStateModel uses EventTarget and CustomEvent to notify the dashboard when an incident is triggered or resolved.
 # AegisGrid Incident Telemetry & Alert System
 
 ## Project Overview
