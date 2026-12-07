@@ -13,7 +13,7 @@ test("triggerAlert dispatches an event with incident details", () => {
   const model = new AlertStateModel();
   let received = null;
 
-  model.addEventListener(ALERT_EVENTS.TRIGGERED, (event) => {
+  model.addEventListener(ALERT_EVENTS.ALERT_TRIGGERED, (event) => {
     received = event;
   });
 
@@ -39,7 +39,7 @@ test("resolveAlert dispatches a resolved event", () => {
   const model = new AlertStateModel();
   let received = null;
 
-  model.addEventListener(ALERT_EVENTS.RESOLVED, (event) => {
+  model.addEventListener(ALERT_EVENTS.ALERT_RESOLVED, (event) => {
     received = event;
   });
 
@@ -55,7 +55,7 @@ test("resolving an unknown incident does not dispatch an event", () => {
   const model = new AlertStateModel();
   let eventCount = 0;
 
-  model.addEventListener(ALERT_EVENTS.RESOLVED, () => {
+  model.addEventListener(ALERT_EVENTS.ALERT_RESOLVED, () => {
     eventCount++;
   });
 
